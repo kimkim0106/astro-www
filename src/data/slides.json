@@ -1,5 +1,11 @@
 [
   {
+    "title": "Perlでレトロゲーム開発がしたかったが…",
+    "url": "https://speakerdeck.com/kimkim0106/261129-perl-de-kaihatsu-ga-shitakata-ga",
+    "event": "YAPC::Tokyo 2026",
+    "published": "2026-11-29"
+  },
+  {
     "title": "ゲームボーイの通信で遊ぼう！",
     "url": "https://speakerdeck.com/kimkim0106/gemu-boi-no-tsuushin-de-asobou",
     "event": "レトロゲームから得た学びの発表 #08",
