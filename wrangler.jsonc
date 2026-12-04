@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // kimkim0106.net の静的サイトを Workers Static Assets で配信する (Cloudflare Pages からの移行)
+  // Worker スクリプトは持たず、ビルド成果物の dist/ をそのまま配信する
+  "name": "kimkim0106-astro-www",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // 存在しないパスは dist/404.html を 404 で返す (Pages は 404.html がないと index.html を 200 で返していた)
+    "not_found_handling": "404-page"
+  }
+}
