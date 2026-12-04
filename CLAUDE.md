@@ -81,3 +81,9 @@ The `scripts/update-slides.ts` script:
 - All content updates should modify JSON data files rather than hardcoding in components
 - When adding new blog sources, update the `fetchFeedConfigs` array in `update-articles.ts`
 - Static assets go in `/public/` directory
+## Deployment
+
+- Served by Cloudflare Workers Static Assets (`wrangler.jsonc`), not Cloudflare Pages. There is no Worker script; `dist/` is uploaded as-is
+- Workers Builds (GitHub integration) runs `npm run build` and `npx wrangler deploy`
+- Unknown paths return `dist/404.html` (from `src/pages/404.astro`) with status 404 (`not_found_handling: "404-page"`)
+- The custom domain and DNS are managed in the separate `terraform-kimkim0106-net` repository

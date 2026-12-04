@@ -32,3 +32,6 @@ pnpm-debug.log*
 # AI agent local settings
 .claude/settings.local.json
 .codex/
+
+# wrangler local state
+.wrangler/

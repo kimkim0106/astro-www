@@ -170,4 +170,13 @@ test.describe('Visual Regression Tests', () => {
       });
     });
   }
+
+  test('404 page visual regression', async ({ page }) => {
+    await waitForFontsAndContent(page, '/no-such-page/');
+
+    await expect(page).toHaveScreenshot('not-found.png', {
+      fullPage: true,
+      animations: 'disabled',
+    });
+  });
 });
