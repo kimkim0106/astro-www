@@ -8,5 +8,8 @@
     "directory": "./dist",
     // 存在しないパスは dist/404.html を 404 で返す (Pages は 404.html がないと index.html を 200 で返していた)
     "not_found_handling": "404-page"
-  }
+  },
+  // PR などの本番以外のブランチでは、Workers Builds が `npx wrangler preview` でプレビューを作る。
+  // このコマンドは previews ブロックがないと失敗する (中身は空でよい)
+  "previews": {}
 }
