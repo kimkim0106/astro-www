@@ -98,5 +98,46 @@
       { "name": "RS-232 接続のモデムとダイヤルアップ接続環境、もしくは pppd をインストールした PC とのシリアル接続" }
     ],
     "references": []
+  },
+  {
+    "name": "GBレジ",
+    "slug": "gb-cash-register",
+    "summary": "同人誌即売会向けゲームボーイ用レジアプリ",
+    "description": "同人誌即売会での頒布に使う、ゲームボーイ用のレジアプリです。\n商品と数量を選ぶと合計金額を自動で計算し、ポケットプリンタでレシートを印刷します。初代ゲームボーイ・ゲームボーイカラー共通ソフトです。",
+    "videos": [],
+    "screenshots": [
+      {
+        "src": "/images/projects/gb-cash-register/title.png",
+        "caption": "タイトル画面"
+      },
+      {
+        "src": "/images/projects/gb-cash-register/products.png",
+        "caption": "商品選択画面"
+      },
+      {
+        "src": "/images/projects/gb-cash-register/cart.png",
+        "caption": "合計金額確認画面"
+      },
+      {
+        "src": "/images/projects/gb-cash-register/print.png",
+        "caption": "レシートの印刷プレビュー"
+      }
+    ],
+    "features": [
+      "商品ごとの数量の増減と合計金額の自動計算",
+      "printlib2 を使用したポケットプリンタでのレシート印刷",
+      "商品名・価格・イベント名はソースコードで設定 (アプリ上では編集不可)"
+    ],
+    "requirements": [
+      { "name": "ゲームボーイ・ゲームボーイカラー" },
+      { "name": "ポケットプリンタ" },
+      { "name": "Flash カートリッジ (32 KB 以上、セーブデータ不使用)" }
+    ],
+    "references": [
+      {
+        "name": "printlib2",
+        "url": "https://github.com/T0biasCZe/printlib2"
+      }
+    ]
   }
 ]
