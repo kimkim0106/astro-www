@@ -30,6 +30,6 @@
     "@types/node": "^26.6.12",
     "fast-xml-parser": "^5.12.1",
     "tsx": "^4.23.15",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.177.0"
   }
 }
