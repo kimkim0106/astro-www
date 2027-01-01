@@ -1,0 +1,89 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+
+jobs:
+  # PR のコードはチェックアウトせず、読み取り権限だけで更新内容と CI を確認する。
+  verify:
+    if: >-
+      github.repository == 'kimkim0106/astro-www' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/') &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      ready: ${{ steps.ci.outputs.ready }}
+    steps:
+      - name: Verify Dependabot commits and read update type
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Check npm files and wait for Playwright and Cloudflare Workers
+        id: ci
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" | jq -e '
+            length > 0 and all(.[]; .status == "modified" and
+              (.filename == "package.json" or .filename == "package-lock.json"))'
+
+          # チェックがまだ登録されていない場合も成功とみなさず、最長20分待つ。
+          for ((i = 0; i < 60; i++)); do
+            checks=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs" | jq '
+              [.check_runs[] | select(
+                (.app.slug == "github-actions" and .name == "test") or
+                (.app.slug == "cloudflare-workers-and-pages" and .name == "Workers Builds: astro-www")
+              ) | {name, conclusion}]')
+            if jq -e 'any(.[]; .conclusion != null and .conclusion != "success")' <<< "$checks" > /dev/null; then
+              echo "Leaving the PR open: $checks"
+              exit 0
+            fi
+            if jq -e '([.[].name] | unique | length) == 2 and all(.[]; .conclusion == "success")' <<< "$checks" > /dev/null; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::notice::Still waiting for CI. Leaving the PR open."
+
+  merge:
+    needs: verify
+    if: needs.verify.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Merge only the verified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          pr="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          gh api "$pr" | jq -e --arg sha "$HEAD_SHA" '
+            .state == "open" and .draft == false and .base.ref == "main" and .head.sha == $sha'
+          gh api --method PUT "$pr/merge" -f sha="$HEAD_SHA" -f merge_method=merge
